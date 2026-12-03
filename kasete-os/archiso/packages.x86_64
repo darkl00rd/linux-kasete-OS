@@ -1,0 +1,46 @@
+# Live desktop and installer
+base
+linux-lts
+linux-firmware
+mkinitcpio-archiso
+networkmanager
+sudo
+sddm
+calamares
+squashfs-tools
+arch-install-scripts
+grub
+efibootmgr
+dosfstools
+e2fsprogs
+btrfs-progs
+ntfs-3g
+rsync
+
+# Lightweight KDE Live session
+plasma-desktop
+plasma-workspace
+plasma-x11-session
+dolphin
+konsole
+kate
+discover
+plasma-discover-backend-flatpak
+plasma-nm
+plasma-pa
+ark
+polkit-kde-agent
+xorg-server
+xorg-xwayland
+qt6-wayland
+wayland
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+
+# Basic tools
+git
+vim
+nano
+htop

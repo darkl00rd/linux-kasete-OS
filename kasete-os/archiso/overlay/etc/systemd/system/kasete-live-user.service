@@ -1,0 +1,12 @@
+[Unit]
+Description=Create the temporary Kasete OS Live user
+Before=display-manager.service
+After=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/kasete-live-user
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
