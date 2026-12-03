@@ -1,4 +1,4 @@
-# Live desktop and installer
+# Live base and Calamares
 base
 linux-lts
 linux-firmware
@@ -7,27 +7,21 @@ networkmanager
 sudo
 sddm
 calamares
-squashfs-tools
-arch-install-scripts
-grub
-efibootmgr
-dosfstools
-e2fsprogs
-btrfs-progs
-ntfs-3g
+kdialog
+zram-generator
+pciutils
+usbutils
 rsync
 
-# Lightweight KDE Live session
+# Minimal KDE Plasma Live session (GNOME is installed only if selected in Calamares)
 plasma-desktop
 plasma-workspace
 plasma-x11-session
 dolphin
 konsole
 kate
-discover
 plasma-nm
 plasma-pa
-ark
 polkit-kde-agent
 xorg-server
 xorg-xwayland
@@ -37,9 +31,3 @@ pipewire
 pipewire-alsa
 pipewire-pulse
 wireplumber
-
-# Basic tools
-git
-vim
-nano
-htop

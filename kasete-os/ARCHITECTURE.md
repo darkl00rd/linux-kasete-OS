@@ -1,29 +1,41 @@
-# Kasete OS architecture
+# Arquitetura do Kasete OS
 
-## Repository layout
+## Separação do kernel
 
-The upstream Linux source remains at the repository root. The distribution implementation lives in this directory:
+O código-fonte Linux na raiz do repositório não é alterado pelo build da distribuição. A implementação da distribuição fica em `kasete-os/`:
 
-- `archiso/`: live ISO profile, Calamares configuration, and filesystem overlays
-- `build/`: ISO assembly and virtual-machine test scripts
-- `wallpapers/`: instructions for importing the supplied artwork
+- `archiso/`: perfil Live, configurações Calamares e overlays.
+- `build/`: build de ISO e inicialização em QEMU.
+- `wallpapers/`: importação das imagens de identidade visual.
 
-This separation prevents distribution files from being mixed into the kernel's Kbuild tree.
+## Sessão Live e instalação
 
-## Live environment
+A sessão Live usa somente um KDE Plasma mínimo. O SDDM inicia a conta temporária `kasete-live` automaticamente e o Calamares é iniciado pela sessão. O ambiente GNOME não é carregado na Live; ele é uma opção do sistema instalado, reduzindo o conjunto de pacotes e o consumo da mídia.
 
-The live image uses a minimal KDE Plasma session to keep the installer environment predictable. SDDM automatically signs in to the temporary `kasete-live` account, and the XDG autostart entry launches Calamares.
+O sistema instalado começa em uma raiz mínima com kernel LTS, firmware, rede, Pacman e Flatpak. O Calamares usa o módulo `netinstall` para instalar os desktops, utilitários e drivers selecionados. O módulo `packages` executa as operações escolhidas depois de `netinstall`.
 
-The installed operating system is assembled from a separate minimal root filesystem. Calamares unpacks that filesystem to the selected disk, then offers optional package groups. This avoids installing the full Live desktop and installer toolchain into the user's system.
+## KDE e GNOME
 
-## Desktop choices
+O instalador apresenta KDE Plasma (selecionado por padrão) e GNOME como opções independentes. O usuário pode instalar um ambiente ou ambos. Não existe nesta versão uma regra de seleção exclusiva do tipo botão de rádio; caso somente um ambiente seja desejado, deixe o outro desmarcado.
 
-The Calamares netinstall catalog offers KDE Plasma and GNOME package groups. KDE is preselected as the initial default; GNOME can be selected instead. The prototype currently allows both groups to be selected together, so exclusive one-desktop selection still needs a dedicated UI/configuration pass.
+## Orçamento de memória
 
-## Memory and services
+A meta aprovada é até 1 GiB em repouso, medida no sistema instalado e sem aplicativos abertos. É um objetivo de engenharia a ser testado, não uma garantia para todo hardware. A sessão de referência para otimização é KDE Plasma; GNOME pode ultrapassar a meta dependendo da versão e dos serviços habilitados.
 
-The design avoids shipping both desktop environments in the Live session. Only one light KDE session is loaded while installing. Optional applications are not installed unless selected. Background services should be enabled only when needed.
+Medidas de redução de carga:
+- manter GNOME fora da sessão Live;
+- iniciar somente um ambiente gráfico por vez;
+- não instalar aplicativos opcionais por padrão;
+- manter a indexação de arquivos Baloo desligada no perfil inicial do usuário;
+- instalar `zram-generator` com limite configurado, para melhorar a tolerância a pressão de memória;
+- evitar serviços em segundo plano que não sejam necessários.
 
-## Hardware and drivers
+ZRAM usa parte da memória física como swap comprimido. Ela não diminui diretamente o consumo idle medido; serve para reduzir falhas por falta de memória sob carga.
 
-The image includes the standard LTS kernel and firmware package for basic device compatibility. It does not run a proprietary-driver detection/installation routine. Optional vendor drivers remain a deliberate user action after installation.
+## Limite da imagem
+
+A ISO tem um limite de 2.048 MiB. Os desktops de destino, grupos de aplicativos e drivers opcionais ficam fora da sessão Live e são baixados durante o processo de instalação. O script verifica o tamanho real do artefato e falha se exceder o teto. A compressão não garante por si só que o limite será atingido; a lista de pacotes Live deve continuar enxuta.
+
+## Detecção e escolha de drivers
+
+O app `Kasete — Relatório de hardware` usa `lspci` e `lsusb` para listar dispositivos e identificar fabricantes comuns de GPU (NVIDIA, AMD e Intel). O Calamares apresenta grupos opcionais de driver por fabricante. A detecção é informativa: não instala nem seleciona drivers automaticamente. O usuário confere o relatório e escolhe o grupo manualmente.

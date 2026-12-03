@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kasete — Relatório de memória
+Comment=Medir RAM, swap, ZRAM e os processos mais pesados
+Exec=konsole --hold -e /usr/local/bin/kasete-memory-report
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;

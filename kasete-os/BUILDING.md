@@ -1,51 +1,53 @@
-# Building and testing
+# Compilação e testes
 
-## Host requirements
+## Host
 
-- Arch Linux x86_64 host
-- Root privileges for `mkarchiso` and `pacstrap`
-- Working Arch package mirrors and internet access
-- At least 20 GiB free space recommended for work files and ISO output
-- QEMU and OVMF for virtual-machine testing
-
-Install tools:
+- Arch Linux x86_64.
+- Privilégios root para `mkarchiso` e `pacstrap`.
+- Acesso aos mirrors oficiais do Arch.
+- Recomenda-se pelo menos 20 GiB livres para workdir, cache e saída.
+- QEMU e OVMF para testes em máquina virtual.
 
 ```bash
 sudo pacman -S --needed archiso arch-install-scripts squashfs-tools rsync qemu-system-x86 edk2-ovmf
 ```
 
-## Build an ISO
+## Gerar ISO
 
 ```bash
 cd kasete-os
 sudo ./build/build-iso.sh
 ```
 
-The build script starts from the installed Archiso `releng` profile, overlays Kasete configuration, creates a minimal target root with `pacstrap`, compresses it for Calamares, and calls `mkarchiso`.
+O script usa o perfil Archiso `releng`, substitui a lista de pacotes pelo perfil Kasete, cria uma raiz mínima de destino com `pacstrap`, empacota essa raiz para o Calamares e chama `mkarchiso`.
 
-Build output is written to `build/out/`. Temporary work files are written to `build/work/`.
+O limite padrão é `KASETE_MAX_ISO_MIB=2048`. A verificação acontece depois da geração: se o ISO for maior que 2.048 MiB, o script termina com status de erro e reporta o tamanho. Ajustar a variável permite diagnosticar builds maiores, mas não altera a especificação aprovada.
 
-## QEMU test
+A lista Live foi reduzida para priorizar KDE mínimo, Calamares, inventário básico de hardware e ZRAM. KDE/GNOME adicionais, categorias de apps e drivers são instalados via netinstall e por isso exigem conexão à rede durante a instalação.
+
+## QEMU
 
 ```bash
 sudo ./build/test-iso-qemu.sh build/out/KaseteOS-0.1.0-x86_64.iso
 ```
 
-The QEMU script prefers UEFI/OVMF when firmware files are installed. Otherwise it starts a BIOS-based VM. The default virtual hardware is 2 vCPUs and 4 GiB RAM.
+A VM usa 2 vCPUs e 4 GiB por padrão. RAM pode ser substituída com `KASETE_QEMU_RAM`; por exemplo `KASETE_QEMU_RAM=2048`.
 
-## Acceptance checklist
+## Checklist de validação
 
-- [ ] ISO is created with no mkarchiso errors.
-- [ ] ISO boots in UEFI mode.
-- [ ] ISO boots in BIOS mode (if BIOS boot is retained).
-- [ ] SDDM starts the temporary Live account automatically.
-- [ ] Calamares opens automatically and can be opened again from the menu.
-- [ ] Disk partitioning works in a disposable VM.
-- [ ] Base system installs and reboots from the virtual disk.
-- [ ] LTS kernel boots after installation.
-- [ ] KDE Plasma and GNOME package choices work.
-- [ ] Pacman works and Flathub remote is added after first networked boot.
-- [ ] Optional app groups install and unselected groups remain absent.
-- [ ] No proprietary driver is installed without user selection.
+- [ ] ISO é gerada e fica abaixo de 2.048 MiB.
+- [ ] Inicialização UEFI e BIOS testada.
+- [ ] Sessão Live inicia com SDDM e usuário temporário.
+- [ ] Calamares abre automaticamente e também pelo menu.
+- [ ] Relatório de hardware mostra GPU e drivers PCI/USB.
+- [ ] KDE instala e inicia.
+- [ ] GNOME instala e inicia.
+- [ ] É possível instalar ambos quando marcados.
+- [ ] Pacman funciona no sistema instalado.
+- [ ] Flathub aparece sem login após a rede ficar disponível.
+- [ ] Drivers opcionais só são instalados quando o usuário marca um grupo.
+- [ ] Sem drivers proprietários instalados automaticamente.
+- [ ] Consumo em repouso é medido no KDE com 1 GiB como meta.
+- [ ] O consumo no GNOME também é medido e documentado separadamente.
 
-A build command alone is not evidence that these tests passed. Record the QEMU result and logs before declaring an ISO release-ready.
+Uma compilação sem erro não prova que o instalador ou a instalação final funcionem. Registre os logs e teste em uma VM descartável antes de usar um disco real.

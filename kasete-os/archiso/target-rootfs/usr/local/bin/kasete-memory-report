@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+printf 'Kasete OS — Relatório de memória\n'
+printf 'Gerado em: %s\n\n' "$(date --iso-8601=seconds)"
+
+printf '== Memória e swap ==\n'
+free -h
+printf '\n== ZRAM ==\n'
+if command -v zramctl >/dev/null 2>&1; then
+  zramctl || true
+else
+  printf 'zramctl indisponível.\n'
+fi
+
+printf '\n== Maiores processos por RSS (KiB) ==\n'
+ps -eo pid,comm,rss --sort=-rss | head -n 16
+
+printf '\n== Observação ==\n'
+printf 'Para a meta de 1 GiB idle: reinicie, aguarde cinco minutos sem apps abertos e execute este relatório.\n'
+printf 'Memória em cache/reclaimable não deve ser somada como uso obrigatório. Compare MemAvailable e os serviços em execução.\n'
