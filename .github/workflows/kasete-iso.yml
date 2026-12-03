@@ -17,7 +17,7 @@ jobs:
   build-iso:
     name: Build x86_64 Live ISO
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Checkout only the Kasete OS project
         uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
             kasete-os
           sparse-checkout-cone-mode: true
 
-      - name: Build inside a privileged Arch Linux container
+      - name: Build Calamares from AUR and create ISO in Arch container
         run: |
           docker run --privileged --rm \
             -v "$GITHUB_WORKSPACE:/workspace" \
@@ -38,12 +38,21 @@ jobs:
               pacman-key --init
               pacman-key --populate archlinux
               pacman -Syu --noconfirm --needed \
-                archlinux-keyring \
-                archiso \
-                arch-install-scripts \
-                squashfs-tools \
-                rsync
-              cd kasete-os
+                archlinux-keyring git base-devel \
+                archiso arch-install-scripts squashfs-tools rsync \
+                kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp \
+                extra-cmake-modules libglvnd ninja qt6-tools qt6-translations
+
+              useradd --create-home builder
+              install -d -o builder -g builder /tmp/calamares-build
+              runuser -u builder -- git clone https://aur.archlinux.org/calamares.git /tmp/calamares-build/calamares
+              runuser -u builder -- bash -lc "cd /tmp/calamares-build/calamares && makepkg --noconfirm"
+
+              install -d /workspace/kasete-os/build/localrepo
+              install -m 0644 /tmp/calamares-build/calamares/calamares-*.pkg.tar.zst /workspace/kasete-os/build/localrepo/
+              repo-add /workspace/kasete-os/build/localrepo/kasete-local.db.tar.gz /workspace/kasete-os/build/localrepo/calamares-*.pkg.tar.zst
+
+              cd /workspace/kasete-os
               ./build/build-iso.sh
             '
 

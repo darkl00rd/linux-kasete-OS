@@ -17,10 +17,9 @@ squashfs-tools
 syslinux
 rsync
 
-# Minimal KDE Plasma Live session
+# Minimal KDE Plasma Live session (Wayland)
 plasma-desktop
 plasma-workspace
-plasma-x11-session
 dolphin
 konsole
 kate

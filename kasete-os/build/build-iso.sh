@@ -7,12 +7,19 @@ WORK_DIR="$ROOT_DIR/build/work"
 OUT_DIR="$ROOT_DIR/build/out"
 PROFILE_DIR="$WORK_DIR/profile"
 TARGET_ROOT="$WORK_DIR/target-root"
+LOCAL_REPO_DIR="$ROOT_DIR/build/localrepo"
 
 die() { printf 'Kasete build: %s\n' "$*" >&2; exit 1; }
 
 [[ -f /etc/arch-release ]] || die "execute este script em um host Arch Linux."
 [[ "$(uname -m)" == "x86_64" ]] || die "esta primeira ISO suporta apenas x86_64."
 [[ "$EUID" -eq 0 ]] || die "execute com sudo/root."
+[[ -d "$LOCAL_REPO_DIR" ]] || die "repositório local não encontrado em $LOCAL_REPO_DIR. Construa o pacote AUR Calamares antes."
+
+shopt -s nullglob
+CALAMARES_PACKAGES=("$LOCAL_REPO_DIR"/calamares-*.pkg.tar.zst)
+(( ${#CALAMARES_PACKAGES[@]} > 0 )) || die "pacote Calamares compilado não encontrado em $LOCAL_REPO_DIR."
+[[ -f "$LOCAL_REPO_DIR/kasete-local.db" || -f "$LOCAL_REPO_DIR/kasete-local.db.tar.gz" || -f "$LOCAL_REPO_DIR/kasete-local.db.tar.zst" ]] || die "banco do repositório local kasete-local não encontrado."
 
 for tool in mkarchiso pacstrap mksquashfs rsync systemctl stat; do
   command -v "$tool" >/dev/null 2>&1 || die "ferramenta ausente: $tool"
@@ -30,6 +37,15 @@ cp -a "$RELENG_PROFILE/." "$PROFILE_DIR/"
 install -m 0644 "$SOURCE_PROFILE/profiledef.sh" "$PROFILE_DIR/profiledef.sh"
 install -m 0644 "$SOURCE_PROFILE/packages.x86_64" "$PROFILE_DIR/packages.x86_64"
 rsync -a "$SOURCE_PROFILE/overlay/." "$PROFILE_DIR/airootfs/"
+
+# Calamares is built from AUR in CI and exposed through a temporary local
+# Pacman repository. The base install does not include the installer itself.
+cat >> "$PROFILE_DIR/pacman.conf" <<PACMAN_REPO
+
+[kasete-local]
+SigLevel = Optional TrustAll
+Server = file://$LOCAL_REPO_DIR
+PACMAN_REPO
 
 # Bring up networking so the user can connect before package selection in Calamares.
 LIVE_ROOT="$PROFILE_DIR/airootfs"
