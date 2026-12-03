@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "source": "pacman",
+  "categories": [
+    {"id":"games","label":"Jogos","packages":["steam","lutris","heroic-games-launcher"]},
+    {"id":"web","label":"Web e Internet","packages":["firefox","chromium","thunderbird"]},
+    {"id":"design","label":"Design","packages":["gimp","krita","inkscape","blender"]},
+    {"id":"education","label":"Educação e escritório","packages":["libreoffice-fresh","stellarium","geogebra"]},
+    {"id":"development","label":"Desenvolvimento","packages":["git","cmake","code"]},
+    {"id":"utilities","label":"Utilitários","packages":["vlc","obs-studio","gparted"]}
+  ]
+}

@@ -1,0 +1,8 @@
+---
+name: Kasete OS
+version: "0.1-dev"
+short: "Sistema livre, leve e personalizável"
+shell: "Instalador do Kasete OS"
+welcome: "Bem-vindo ao Kasete OS"
+welcomeStyle: "sidebar"
+windowExpanding: true
