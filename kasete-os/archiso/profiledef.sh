@@ -6,8 +6,9 @@ iso_publisher="Kasete OS"
 iso_application="Kasete OS Live/Installer"
 iso_version="0.1.0"
 install_dir="kasete"
-bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 arch="x86_64"
+pacman_conf="pacman.conf"
+bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'xz' '-b' '1M' '-Xdict-size' '1M')
 bootstrap_tarball_compression=('zstd' '-c' '-T0' '--auto-threads=logical' '--long' '-19')
