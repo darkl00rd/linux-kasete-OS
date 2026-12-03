@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kasete — Relatório de hardware
+Comment=Identificar GPU e dispositivos PCI/USB antes de escolher drivers
+Exec=konsole --hold -e /usr/local/bin/kasete-driver-report
+Icon=computer
+Terminal=false
+Categories=System;Settings;

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if ! id kasete-live >/dev/null 2>&1; then
+  useradd --create-home --user-group \
+    --groups wheel,audio,video,storage,network \
+    --shell /bin/bash kasete-live
+fi
+
+install -d -o kasete-live -g kasete-live -m 0755 /home/kasete-live

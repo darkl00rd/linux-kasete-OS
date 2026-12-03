@@ -1,0 +1,36 @@
+# Minimal Archiso Live environment.
+# KDE is the only desktop in Live; GNOME is fetched only if selected in Calamares.
+base
+linux-lts
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso
+networkmanager
+sudo
+sddm
+calamares
+kdialog
+zram-generator
+pciutils
+usbutils
+squashfs-tools
+syslinux
+rsync
+
+# Minimal KDE Plasma Live session (Wayland)
+plasma-desktop
+plasma-workspace
+dolphin
+konsole
+kate
+plasma-nm
+plasma-pa
+polkit-kde-agent
+xorg-server
+xorg-xwayland
+qt6-wayland
+wayland
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber

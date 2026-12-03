@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+REPORT="${TMPDIR:-/tmp}/kasete-hardware-report-${UID}.txt"
+GPU_LIST=""
+
+{
+  printf 'Kasete OS — Relatório de hardware\n'
+  printf 'Gerado em: %s\n\n' "$(date --iso-8601=seconds)"
+  printf '== GPU / controladores de vídeo ==\n'
+  if command -v lspci >/dev/null 2>&1; then
+    GPU_LIST="$(lspci -nn | grep -Ei 'VGA compatible controller|3D controller|Display controller' || true)"
+    if [[ -n "$GPU_LIST" ]]; then
+      printf '%s\n' "$GPU_LIST"
+      printf '\n== Fabricantes detectados ==\n'
+      while IFS= read -r line; do
+        case "${line,,}" in
+          *nvidia*) printf 'NVIDIA: %s\n' "$line" ;;
+          *advanced*micro*devices*|*amd*) printf 'AMD: %s\n' "$line" ;;
+          *intel*) printf 'Intel: %s\n' "$line" ;;
+          *) printf 'Outro fabricante: %s\n' "$line" ;;
+        esac
+      done <<< "$GPU_LIST"
+    else
+      printf 'Nenhum controlador de vídeo PCI identificado.\n'
+    fi
+    printf '\n== Dispositivos PCI e drivers em uso ==\n'
+    lspci -nnk
+  else
+    printf 'lspci não está instalado. Instale pciutils para gerar o inventário PCI.\n'
+  fi
+
+  printf '\n== Dispositivos USB ==\n'
+  if command -v lsusb >/dev/null 2>&1; then
+    lsusb
+  else
+    printf 'lsusb não está instalado. Instale usbutils para gerar o inventário USB.\n'
+  fi
+
+  printf '\n== Política de drivers do Kasete OS ==\n'
+  printf 'Nenhum driver adicional foi instalado ou selecionado automaticamente.\n'
+  printf 'Confira fabricante e modelo e marque manualmente o grupo correspondente no Calamares.\n'
+  printf 'NVIDIA Open LTS só deve ser usado em GPUs suportadas pelo ramo Open.\n'
+} | tee "$REPORT"
+
+printf '\nRelatório salvo em: %s\n' "$REPORT"

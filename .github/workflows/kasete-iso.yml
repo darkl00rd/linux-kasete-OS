@@ -1,0 +1,80 @@
+name: Build Kasete OS ISO
+
+on:
+  push:
+    branches:
+      - kasete-os/bootstrap
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kasete-os-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-iso:
+    name: Build x86_64 Live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout only the Kasete OS project
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            kasete-os
+          sparse-checkout-cone-mode: true
+
+      - name: Build Calamares from AUR and create ISO in Arch container
+        run: |
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            archlinux:latest \
+            /bin/bash -euo pipefail -c '
+              pacman-key --init
+              pacman-key --populate archlinux
+              pacman -Syu --noconfirm --needed \
+                archlinux-keyring git base-devel \
+                archiso arch-install-scripts squashfs-tools rsync \
+                kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp \
+                extra-cmake-modules libglvnd ninja qt6-tools qt6-translations
+
+              useradd --create-home builder
+              install -d -o builder -g builder /tmp/calamares-build
+              runuser -u builder -- git clone https://aur.archlinux.org/calamares.git /tmp/calamares-build/calamares
+              runuser -u builder -- bash -lc "cd /tmp/calamares-build/calamares && makepkg --noconfirm"
+
+              install -d /workspace/kasete-os/build/localrepo
+              install -m 0644 /tmp/calamares-build/calamares/calamares-*.pkg.tar.zst /workspace/kasete-os/build/localrepo/
+              repo-add /workspace/kasete-os/build/localrepo/kasete-local.db.tar.gz /workspace/kasete-os/build/localrepo/calamares-*.pkg.tar.zst
+
+              cd /workspace/kasete-os
+              ./build/build-iso.sh
+            '
+
+      # Docker writes build outputs as root. Give the hosted runner ownership
+      # before checksum generation and artifact upload.
+      - name: Fix ISO output ownership
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" kasete-os/build/out
+          chmod -R u+rwX,go+rX kasete-os/build/out
+
+      - name: Generate checksums
+        run: |
+          cd kasete-os/build/out
+          sha256sum *.iso > SHA256SUMS
+          ls -lh *.iso SHA256SUMS
+
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: kasete-os-iso
+          path: |
+            kasete-os/build/out/*.iso
+            kasete-os/build/out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
