@@ -10,32 +10,24 @@ O código-fonte Linux na raiz do repositório não é alterado pelo build da dis
 
 ## Sessão Live e instalação
 
-A sessão Live usa somente um KDE Plasma mínimo. O SDDM inicia a conta temporária `kasete-live` automaticamente e o Calamares é iniciado pela sessão. O ambiente GNOME não é carregado na Live; ele é uma opção do sistema instalado, reduzindo o conjunto de pacotes e o consumo da mídia.
+A sessão Live usa somente um KDE Plasma mínimo. O SDDM inicia a conta temporária `kasete-live` automaticamente e o Calamares é iniciado pela sessão. O ambiente GNOME não é carregado na Live; ele é uma opção do sistema instalado, reduzindo o conjunto de pacotes Live.
 
-O sistema instalado começa em uma raiz mínima com kernel LTS, firmware, rede, Pacman e Flatpak. O Calamares usa o módulo `netinstall` para instalar os desktops, utilitários e drivers selecionados. O módulo `packages` executa as operações escolhidas depois de `netinstall`.
+O sistema instalado começa em uma raiz mínima com kernel LTS, firmware, rede, Pacman e Flatpak. O Calamares usa o módulo `netinstall` para instalar os desktops, utilitários e drivers selecionados. O módulo `packages` processa as escolhas depois de `netinstall`.
 
-## KDE e GNOME
+## Política de RAM
 
-O instalador apresenta KDE Plasma (selecionado por padrão) e GNOME como opções independentes. O usuário pode instalar um ambiente ou ambos. Não existe nesta versão uma regra de seleção exclusiva do tipo botão de rádio; caso somente um ambiente seja desejado, deixe o outro desmarcado.
+- **Até 1 GiB em repouso:** meta para o sistema essencial, sem aplicativos do usuário abertos.
+- **Até 2 GiB em uso normal:** orçamento para kernel, serviços essenciais, display manager e um desktop Kasete.
+- **Fora do orçamento:** Chrome, Discord, navegadores adicionais, jogos, Blender e outros aplicativos iniciados pelo usuário.
 
-## Orçamento de memória
+As medidas devem ser feitas no sistema instalado, após login e cinco minutos de repouso, sem aplicativos adicionais. Registrar MemAvailable e RSS dos processos. Não contar cache recuperável como memória obrigatoriamente ocupada.
 
-A meta aprovada é até 1 GiB em repouso, medida no sistema instalado e sem aplicativos abertos. É um objetivo de engenharia a ser testado, não uma garantia para todo hardware. A sessão de referência para otimização é KDE Plasma; GNOME pode ultrapassar a meta dependendo da versão e dos serviços habilitados.
-
-Medidas de redução de carga:
-- manter GNOME fora da sessão Live;
-- iniciar somente um ambiente gráfico por vez;
-- não instalar aplicativos opcionais por padrão;
-- manter a indexação de arquivos Baloo desligada no perfil inicial do usuário;
-- instalar `zram-generator` com limite configurado, para melhorar a tolerância a pressão de memória;
-- evitar serviços em segundo plano que não sejam necessários.
-
-ZRAM usa parte da memória física como swap comprimido. Ela não diminui diretamente o consumo idle medido; serve para reduzir falhas por falta de memória sob carga.
+ZRAM melhora a tolerância à pressão de memória. Não reduz diretamente o consumo idle medido. A sessão de referência para otimização é KDE Plasma; GNOME será medido separadamente.
 
 ## Limite da imagem
 
-A ISO tem um limite de 2.048 MiB. Os desktops de destino, grupos de aplicativos e drivers opcionais ficam fora da sessão Live e são baixados durante o processo de instalação. O script verifica o tamanho real do artefato e falha se exceder o teto. A compressão não garante por si só que o limite será atingido; a lista de pacotes Live deve continuar enxuta.
+A ISO é mantida enxuta, mas não há teto rígido de 2 GiB. O número de 2 GiB se refere exclusivamente ao orçamento de RAM do sistema essencial em uso normal.
 
 ## Detecção e escolha de drivers
 
-O app `Kasete — Relatório de hardware` usa `lspci` e `lsusb` para listar dispositivos e identificar fabricantes comuns de GPU (NVIDIA, AMD e Intel). O Calamares apresenta grupos opcionais de driver por fabricante. A detecção é informativa: não instala nem seleciona drivers automaticamente. O usuário confere o relatório e escolhe o grupo manualmente.
+O app `Kasete — Relatório de hardware` usa `lspci` e `lsusb` para listar dispositivos e identificar fabricantes comuns de GPU (NVIDIA, AMD e Intel). O Calamares apresenta grupos opcionais por fabricante. A detecção é informativa: não instala nem seleciona drivers automaticamente. O usuário consulta o relatório e marca o grupo adequado.
