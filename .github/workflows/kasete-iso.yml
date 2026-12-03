@@ -56,6 +56,13 @@ jobs:
               ./build/build-iso.sh
             '
 
+      # Docker writes build outputs as root. Give the hosted runner ownership
+      # before checksum generation and artifact upload.
+      - name: Fix ISO output ownership
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" kasete-os/build/out
+          chmod -R u+rwX,go+rX kasete-os/build/out
+
       - name: Generate checksums
         run: |
           cd kasete-os/build/out
