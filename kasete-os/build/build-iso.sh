@@ -34,13 +34,18 @@ install -m 0644 "$SOURCE_PROFILE/profiledef.sh" "$PROFILE_DIR/profiledef.sh"
 install -m 0644 "$SOURCE_PROFILE/packages.x86_64" "$PROFILE_DIR/packages.x86_64"
 rsync -a "$SOURCE_PROFILE/overlay/." "$PROFILE_DIR/airootfs/"
 
-# Enable the temporary Live user and SDDM before the graphical target starts.
+# Bring up networking so the user can connect to Wi-Fi/Ethernet before netinstall.
 LIVE_ROOT="$PROFILE_DIR/airootfs"
 mkdir -p "$LIVE_ROOT/etc/systemd/system/multi-user.target.wants"
+mkdir -p "$LIVE_ROOT/etc/systemd/system/network-online.target.wants"
 ln -sfn /usr/lib/systemd/system/sddm.service \
   "$LIVE_ROOT/etc/systemd/system/multi-user.target.wants/sddm.service"
 ln -sfn /usr/lib/systemd/system/sddm.service \
   "$LIVE_ROOT/etc/systemd/system/display-manager.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager.service \
+  "$LIVE_ROOT/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager-wait-online.service \
+  "$LIVE_ROOT/etc/systemd/system/network-online.target.wants/NetworkManager-wait-online.service"
 ln -sfn /etc/systemd/system/kasete-live-user.service \
   "$LIVE_ROOT/etc/systemd/system/multi-user.target.wants/kasete-live-user.service"
 
