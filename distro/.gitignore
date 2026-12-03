@@ -1,0 +1,6 @@
+/.work/
+/.kernel-work/
+/out/
+*.iso
+*.img
+*.pkg.tar.zst
