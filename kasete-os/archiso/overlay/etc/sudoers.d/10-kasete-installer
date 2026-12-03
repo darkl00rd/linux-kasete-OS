@@ -1,1 +1,1 @@
-kasete-live ALL=(root) NOPASSWD: /usr/bin/calamares
+kasete-live ALL=(root) NOPASSWD:SETENV: /usr/bin/calamares
